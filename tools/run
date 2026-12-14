@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Run a command (e.g. ./scripts/setup.sh) inside the inbox-hub tools container.
+# Same path inside and out so `docker run -v $PWD/...` in the scripts resolves on the host.
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+docker image inspect inbox-hub-tools >/dev/null 2>&1 || docker build -q -t inbox-hub-tools "$DIR/tools" >/dev/null
+TTY=(); [ -t 0 ] && TTY=(-t)
+exec docker run --rm -i "${TTY[@]}" --network host \
+  --user "$(id -u):$(stat -c %g /var/run/docker.sock)" -e HOME=/tmp \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$DIR:$DIR" -w "$DIR" ${MATRIX_PASSWORD:+-e MATRIX_PASSWORD} \
+  inbox-hub-tools "$@"

@@ -1,0 +1,11 @@
+# Secrets and personal data: never commit
+.env
+.matrix-password
+data/
+bridges/
+*.bak*
+*.tmp*
+docker-compose.override.yml
+claude-bot/
+scripts/create-claude-bot.sh
+scripts/get-chat-id.sh

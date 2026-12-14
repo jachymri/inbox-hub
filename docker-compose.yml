@@ -1,0 +1,152 @@
+# inbox-hub: a private Matrix homeserver with chat bridges, plus n8n for the email + chat digest (delivered to a Matrix room).
+# Which bridges start is set by COMPOSE_PROFILES in .env (whatsapp, telegram, instagram).
+
+services:
+  tuwunel:
+    image: ghcr.io/matrix-construct/tuwunel:latest
+    container_name: tuwunel
+    restart: unless-stopped
+    environment:
+      TUWUNEL_SERVER_NAME: ${MATRIX_DOMAIN}
+      TUWUNEL_DATABASE_PATH: /var/lib/tuwunel
+      TUWUNEL_ADDRESS: 0.0.0.0
+      TUWUNEL_PORT: 6167
+      TUWUNEL_ALLOW_FEDERATION: "false"
+      TUWUNEL_ALLOW_REGISTRATION: "true"
+      TUWUNEL_REGISTRATION_TOKEN: ${MATRIX_REGISTRATION_TOKEN}
+      TUWUNEL_TRUSTED_SERVERS: "[]"
+      TUWUNEL_MAX_REQUEST_SIZE: 52428800
+    volumes:
+      - ./data/tuwunel:/var/lib/tuwunel
+    ports:
+      # Tailnet + localhost only (not LAN). Nothing is federated.
+      - "${TAILSCALE_IP:?set TAILSCALE_IP in .env (tailscale ip -4)}:6167:6167"
+      - "127.0.0.1:6167:6167"
+
+  mautrix-whatsapp:
+    image: dock.mau.dev/mautrix/whatsapp:latest
+    container_name: mautrix-whatsapp
+    restart: unless-stopped
+    profiles: ["whatsapp"]
+    depends_on: [tuwunel]
+    volumes:
+      - ./bridges/whatsapp:/data
+
+  mautrix-telegram:
+    image: dock.mau.dev/mautrix/telegram:latest
+    container_name: mautrix-telegram
+    restart: unless-stopped
+    profiles: ["telegram"]
+    depends_on: [tuwunel]
+    volumes:
+      - ./bridges/telegram:/data
+
+  mautrix-instagram:
+    # Since mid-2026 Instagram uses the "ig-" tags of the meta image.
+    image: dock.mau.dev/mautrix/meta:ig-latest
+    container_name: mautrix-instagram
+    restart: unless-stopped
+    profiles: ["instagram"]
+    depends_on: [tuwunel]
+    volumes:
+      - ./bridges/instagram:/data
+
+  mautrix-facebook:
+    # Same mautrix-meta bridge as Instagram, run in Facebook mode (network.mode in config.yaml).
+    image: dock.mau.dev/mautrix/meta:latest
+    container_name: mautrix-facebook
+    restart: unless-stopped
+    profiles: ["facebook"]
+    depends_on: [tuwunel]
+    volumes:
+      - ./bridges/facebook:/data
+
+  mautrix-signal:
+    image: dock.mau.dev/mautrix/signal:latest
+    container_name: mautrix-signal
+    restart: unless-stopped
+    profiles: ["signal"]
+    depends_on: [tuwunel]
+    volumes:
+      - ./bridges/signal:/data
+
+  mautrix-discord:
+    image: dock.mau.dev/mautrix/discord:latest
+    container_name: mautrix-discord
+    restart: unless-stopped
+    profiles: ["discord"]
+    depends_on: [tuwunel]
+    volumes:
+      - ./bridges/discord:/data
+
+  mautrix-gmessages:
+    image: dock.mau.dev/mautrix/gmessages:latest
+    container_name: mautrix-gmessages
+    restart: unless-stopped
+    profiles: ["gmessages"]
+    depends_on: [tuwunel]
+    volumes:
+      - ./bridges/gmessages:/data
+
+  mail-bridge:
+    build: ./mail-bridge
+    image: inbox-hub-mail-bridge
+    container_name: mail-bridge
+    restart: unless-stopped
+    profiles: ["mail"]
+    depends_on: [tuwunel]
+    environment:
+      MATRIX_HOMESERVER_URL: http://tuwunel:6167
+      MATRIX_USER_ID: ${MATRIX_USER_ID}
+      MATRIX_ACCESS_TOKEN: ${MATRIX_ACCESS_TOKEN}
+      MAIL_BOT_TOKEN: ${MAIL_BOT_TOKEN:-}
+      IMAP_HOST: ${IMAP_HOST}
+      IMAP_PORT: ${IMAP_PORT}
+      IMAP_USER: ${IMAP_USER}
+      IMAP_PASSWORD: ${IMAP_PASSWORD}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-465}
+    volumes:
+      - mail-bridge-state:/data
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      # Tailnet + localhost only (not LAN).
+      - "${TAILSCALE_IP:?set TAILSCALE_IP in .env (tailscale ip -4)}:5678:5678"
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: ${TZ}
+      TZ: ${TZ}
+      N8N_SECURE_COOKIE: "false"          # plain http over tailnet; see README for HTTPS
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false" # the workflow reads the settings below via $env
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # --- used by the inbox-digest workflow ---
+      MATRIX_HOMESERVER_URL: http://tuwunel:6167
+      MATRIX_USER_ID: ${MATRIX_USER_ID}
+      MATRIX_ACCESS_TOKEN: ${MATRIX_ACCESS_TOKEN}
+      DIGEST_BOT_TOKEN: ${DIGEST_BOT_TOKEN}
+      DIGEST_ROOM_ID: ${DIGEST_ROOM_ID}
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_MODEL: ${LLM_MODEL}
+      LLM_EFFORT: ${LLM_EFFORT}
+      DIGEST_RUBRIC: ${DIGEST_RUBRIC}
+      IGNORE_CHATS_REGEX: ${IGNORE_CHATS_REGEX}
+      INCLUDE_CHATS_REGEX: ${INCLUDE_CHATS_REGEX:-}
+    volumes:
+      - ./data/n8n:/home/node/.n8n
+    depends_on: [tuwunel]
+
+volumes:
+  mail-bridge-state:
+
+networks:
+  default:
+    # Fixed subnet: avoids "address pools fully subnetted" on hosts with many Docker networks. Change if it clashes.
+    ipam:
+      config:
+        - subnet: 10.203.27.0/28
