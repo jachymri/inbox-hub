@@ -18,9 +18,7 @@ if [ -z "${MATRIX_REGISTRATION_TOKEN:-}" ]; then
   MATRIX_REGISTRATION_TOKEN=$(openssl rand -hex 24); set_env MATRIX_REGISTRATION_TOKEN "$MATRIX_REGISTRATION_TOKEN"
 fi
 
-mkdir -p data/tuwunel data/n8n bridges
-# n8n runs as uid 1000 inside its container
-[ "$(stat -c %u data/n8n)" = "1000" ] || sudo chown 1000:1000 data/n8n || true
+mkdir -p data/tuwunel bridges
 
 # ---- double-puppet appservice (lets bridges post your own messages as you) ----
 if [ ! -f bridges/doublepuppet.yaml ]; then

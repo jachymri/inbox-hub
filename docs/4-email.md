@@ -1,4 +1,4 @@
-# 5. Email as chat
+# 4. Email as chat
 
 With the `mail` profile, every email thread becomes a room in Element, named `✉ <subject>`. Type a reply in the room and it's sent right away as an email reply in the same thread; the bot reacts with ✅ once it's sent.
 
@@ -18,7 +18,7 @@ Only mail that arrives after the first start is shown. Not Gmail? Set `IMAP_HOST
 ## How it behaves
 
 - **Rooms:** one per thread. Replies in the same email thread (by `References` header) land in the same room, so it reads like a chat. Quoted previous messages are stripped.
-- **Skipped:** newsletters and automated mail (mailing-list headers, `noreply@` senders), and mail you sent yourself. They stay in your inbox and still go into the digest.
+- **Skipped:** newsletters and automated mail (mailing-list headers, `noreply@` senders), and mail you sent yourself. They stay in your inbox.
 - **Your inbox is untouched:** the bridge reads in read-only mode, so nothing is marked as read or moved.
 - **Replying:** goes to the sender (or their `Reply-To`) only, not to everyone in CC. The reply appears in Gmail's Sent folder.
 - **Speed:** new mail shows up within ~1 minute; replies are sent immediately.
@@ -32,4 +32,4 @@ Send yourself an email **from another address** (mail from your own address is s
 
 The bulk-mail filter uses email headers only, so occasionally real mail from an automated system may be skipped, or a promo may get a room. Mute or leave rooms you don't want.
 
-Next: [6. Privacy & troubleshooting](6-privacy-troubleshooting.md)
+Next: [5. Privacy & troubleshooting](5-privacy-troubleshooting.md)

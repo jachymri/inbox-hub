@@ -9,7 +9,7 @@ Any Matrix app works. [Element](https://element.io/download) is the most complet
 3. Next to the homeserver (it says `matrix.org`), click **Edit** and enter `http://<server-tailscale-name>:6167`, e.g. `http://myserver.tailXXXX.ts.net:6167`.
 4. Username: your `MATRIX_USERNAME` (e.g. `me`), and the password you chose in setup.
 
-Settings → Account should now show `@me:home.arpa`. You'll see the **Inbox digest** room and the admin room. Leave the admin room alone.
+Settings → Account should now show `@me:home.arpa`. You'll see the admin room; leave it alone.
 
 ## Sign in on your phone
 
@@ -19,11 +19,11 @@ Prefer HTTPS? On the server, `sudo tailscale serve --bg --https=8448 http://loca
 
 ## Things that look wrong but aren't
 
-- **"End-to-end encryption isn't enabled"** in bridged rooms: expected. WhatsApp/Signal encryption runs between your contacts and the bridge on your server; the bridge to Element hop stays on your server and your encrypted Tailscale network. Matrix encryption stays off on purpose, because the digest can't read encrypted rooms.
+- **"End-to-end encryption isn't enabled"** in bridged rooms: expected. WhatsApp/Signal encryption runs between your contacts and the bridge on your server; the bridge to Element hop stays on your server and your encrypted Tailscale network. Matrix-side encryption is off on purpose, so add-ons such as [inbox-hub-ai](https://github.com/jachymri/inbox-hub-ai) can read the rooms you allow.
 - **"Link new device" / QR sign-in isn't supported**: that needs the Matrix Authentication Service, which this stack doesn't run. Sign in with username and password.
 
 ## Notifications
 
-Element notifies like any chat app while it's running (desktop) or installed (phone). A good setup: mute noisy group chats and set **Inbox digest** to *All messages*.
+Element notifies like any chat app while it's running (desktop) or installed (phone). Mute noisy group chats so only what matters pings you.
 
 Next: [3. Connect your apps](3-apps.md)

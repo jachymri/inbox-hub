@@ -4,7 +4,7 @@
 # Never prints values.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ALLOWED=" IMAP_USER IMAP_PASSWORD LLM_API_KEY N8N_API_KEY "
+ALLOWED=" IMAP_USER IMAP_PASSWORD "
 umask 077
 cp -p .env .env.bak-secrets
 while IFS= read -r line || [ -n "$line" ]; do

@@ -1,4 +1,4 @@
-# inbox-hub: a private Matrix homeserver with chat bridges, plus n8n for the email + chat digest (delivered to a Matrix room).
+# inbox-hub: a private Matrix homeserver with chat bridges and email-as-chat. No AI; see inbox-hub-ai for that.
 # Which bridges start is set by COMPOSE_PROFILES in .env (whatsapp, telegram, instagram).
 
 services:
@@ -108,38 +108,6 @@ services:
       SMTP_PORT: ${SMTP_PORT:-465}
     volumes:
       - mail-bridge-state:/data
-
-  n8n:
-    image: n8nio/n8n:latest
-    container_name: n8n
-    restart: unless-stopped
-    ports:
-      # Tailnet + localhost only (not LAN).
-      - "${TAILSCALE_IP:?set TAILSCALE_IP in .env (tailscale ip -4)}:5678:5678"
-      - "127.0.0.1:5678:5678"
-    environment:
-      GENERIC_TIMEZONE: ${TZ}
-      TZ: ${TZ}
-      N8N_SECURE_COOKIE: "false"          # plain http over tailnet; see README for HTTPS
-      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false" # the workflow reads the settings below via $env
-      N8N_DIAGNOSTICS_ENABLED: "false"
-      N8N_PERSONALIZATION_ENABLED: "false"
-      # --- used by the inbox-digest workflow ---
-      MATRIX_HOMESERVER_URL: http://tuwunel:6167
-      MATRIX_USER_ID: ${MATRIX_USER_ID}
-      MATRIX_ACCESS_TOKEN: ${MATRIX_ACCESS_TOKEN}
-      DIGEST_BOT_TOKEN: ${DIGEST_BOT_TOKEN}
-      DIGEST_ROOM_ID: ${DIGEST_ROOM_ID}
-      LLM_BASE_URL: ${LLM_BASE_URL}
-      LLM_API_KEY: ${LLM_API_KEY}
-      LLM_MODEL: ${LLM_MODEL}
-      LLM_EFFORT: ${LLM_EFFORT}
-      DIGEST_RUBRIC: ${DIGEST_RUBRIC}
-      IGNORE_CHATS_REGEX: ${IGNORE_CHATS_REGEX}
-      INCLUDE_CHATS_REGEX: ${INCLUDE_CHATS_REGEX:-}
-    volumes:
-      - ./data/n8n:/home/node/.n8n
-    depends_on: [tuwunel]
 
 volumes:
   mail-bridge-state:

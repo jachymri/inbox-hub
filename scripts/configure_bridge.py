@@ -48,11 +48,11 @@ def main() -> None:
     # Only you (and your server) may use the bridge. No relay for strangers.
     bridge["permissions"] = {domain: "user", admin: "admin"}
 
-    # Keep messages unencrypted on the bridge side so n8n can read them.
+    # Keep messages unencrypted on the bridge side so add-ons (e.g. inbox-hub-ai) can read them.
     cfg.setdefault("encryption", {})["allow"] = False
 
     # Double puppeting: messages you send from your phone show up as *you* in Matrix,
-    # which lets the digest skip your own messages.
+    # which lets add-ons tell your own messages apart.
     dp = cfg.setdefault("double_puppet", {})
     dp["secrets"] = {domain: f"as_token:{dp_token}"} if dp_token else {}
 

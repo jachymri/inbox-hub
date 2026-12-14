@@ -20,7 +20,7 @@ SESSION=$(curl -s -X POST "$HS/_matrix/client/v3/register" -H 'Content-Type: app
 
 RESP=$(curl -s -X POST "$HS/_matrix/client/v3/register" -H 'Content-Type: application/json' \
   -d "$(jq -n --arg u "$MATRIX_USERNAME" --arg p "$PW" --arg s "$SESSION" --arg t "$MATRIX_REGISTRATION_TOKEN" \
-        '{username:$u,password:$p,initial_device_display_name:"n8n inbox digest",
+        '{username:$u,password:$p,initial_device_display_name:"inbox-hub setup",
           auth:{type:"m.login.registration_token",token:$t,session:$s}}')")
 TOKEN=$(echo "$RESP" | jq -r '.access_token // empty')
 USER_ID=$(echo "$RESP" | jq -r '.user_id // empty')

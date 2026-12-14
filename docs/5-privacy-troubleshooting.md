@@ -1,12 +1,11 @@
-# 6. Privacy & troubleshooting
+# 5. Privacy & troubleshooting
 
 ## What goes where
 
 | Data | Where it is |
 |---|---|
 | All bridged messages, email rooms | On your server, unencrypted: `data/` and `bridges/`. Back these up; never publish them. |
-| Digest input | Sent to the Claude API at digest time: queued emails plus the chats allowed by `INCLUDE_CHATS_REGEX` / `IGNORE_CHATS_REGEX`. |
-| Passwords, tokens, API key | `.env` (`chmod 600`) and `.matrix-password` if you created one. |
+| Passwords and tokens | `.env` (`chmod 600`) and `.matrix-password` if you created one. |
 
 Nothing listens on the internet: ports are bound to your Tailscale IP and localhost only, and the Matrix server doesn't federate. Element connects over Tailscale.
 
@@ -34,12 +33,6 @@ Your local username differs from the server's: use `ssh <user>@<server>`.
 
 **`.env` won't load / `source` errors**
 A value with spaces needs quotes. The Gmail app password must have no spaces.
-
-**n8n says `$env` access is denied**
-`N8N_BLOCK_ENV_ACCESS_IN_NODE=false` must be set (it is in `docker-compose.yml`).
-
-**No digest arrives**
-Only-noise digests aren't sent. Open n8n → the workflow → Executions, or run *Digest times* manually. Check `INCLUDE_CHATS_REGEX`: if set, only matching chats count.
 
 **Email rooms don't appear**
 `docker compose logs mail-bridge`. Mail from your own address and bulk mail are skipped by design.

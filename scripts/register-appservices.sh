@@ -36,4 +36,4 @@ echo "Server replies (last few admin-room messages):"
 curl -s -H "$AUTH" "$HS/_matrix/client/v3/rooms/$ROOM_ENC/messages?dir=b&limit=8" \
   | jq -r '.chunk[] | select(.type=="m.room.message") | "- " + (.content.body | split("\n")[0])'
 echo
-echo "Next: docker compose up -d   (starts the bridges and n8n)"
+echo "Next: docker compose up -d   (starts the bridges)"

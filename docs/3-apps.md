@@ -60,10 +60,10 @@ What you'll get:
 | Discord | New DMs only; for that, set `bridge.backfill.forward_limits.initial.dm` |
 | Signal | None: Signal never shares history with linked devices |
 
-Imported history only fills chats that are still empty: older messages can't be placed before newer ones. The digest ignores imported history (see [4. Digest](4-digest.md)).
+Imported history only fills chats that are still empty: older messages can't be placed before newer ones.
 
 ## A chat or group is missing
 
 Signal and some others create a room only when a new message arrives in that chat. Send something in the group from your phone, or wait for someone to write.
 
-Next: [4. Inbox digest](4-digest.md)
+Next: [4. Email as chat](4-email.md)

@@ -7,7 +7,6 @@ About 30 minutes. Commands run on the server unless noted.
 - **An always-on Linux server** (home server, mini PC, single-board computer or VPS) with 4 GB+ RAM
 - **Docker with the compose plugin**, your user in the `docker` group
 - **[Tailscale](https://tailscale.com)** on the server and on every device you'll read messages on. The stack only listens on the server's Tailscale address, so it's never exposed to your LAN or the internet.
-- **A Claude API key** from [platform.claude.com](https://platform.claude.com) → API keys (for the digest)
 - **Your email's app password.** Gmail: Google Account → Security → 2-Step Verification → App passwords. It's 16 letters; enter it without spaces.
 
 You don't need `jq`, Python or anything else on the host: `./tools/run` builds a small helper container and runs the scripts in it.
@@ -28,7 +27,6 @@ Fill in at least:
 | `COMPOSE_PROFILES` | the apps you use, e.g. `whatsapp,signal,instagram,mail` |
 | `MATRIX_DOMAIN`, `MATRIX_USERNAME` | keep `home.arpa` / `me`, or choose your own (the domain doesn't need to be real) |
 | `IMAP_USER`, `IMAP_PASSWORD` | your email address and app password |
-| `LLM_API_KEY` | your Claude API key |
 | `TZ` | your time zone, e.g. `Europe/Berlin` |
 
 Tokens marked "filled in by …" are written by the scripts below. Keep `.env` private: it holds every password and token.
@@ -40,7 +38,6 @@ Tokens marked "filled in by …" are written by the scripts below. Keep `.env` p
 ```bash
 ./tools/run ./scripts/setup.sh                 # bridge configs + registrations, starts the Matrix server
 MATRIX_PASSWORD='choose-a-password' ./tools/run ./scripts/create-user.sh
-./tools/run ./scripts/create-digest-room.sh    # @digestbot and the "Inbox digest" room
 ./tools/run ./scripts/register-appservices.sh  # tells the Matrix server about the bridges
 ./tools/run ./scripts/create-bot.sh mailbot Email MAIL_BOT_TOKEN   # for email-as-chat (optional)
 docker compose up -d
